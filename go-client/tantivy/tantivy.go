@@ -35,7 +35,9 @@ func LibInit(directive ...string) {
 }
 
 func ClearSession(sessionID string) {
-	C.term(C.CString(sessionID))
+	cSessionID := C.CString(sessionID)
+	defer C.free(unsafe.Pointer(cSessionID))
+	C.term(cSessionID)
 }
 
 func SetKB(k float64, b float64) {
@@ -74,6 +76,8 @@ func (jpc *JPCId) callTantivy(object, method string, params msi) (string, error)
 	var blen int64
 	sb := string(b)
 	pcJPCParams := C.CString(sb)
+	// tantivy_jpc only reads the request during the call, so it is freed here.
+	defer C.free(unsafe.Pointer(pcJPCParams))
 	pCDesctination := (*C.uchar)(unsafe.Pointer(pcomsBuf))
 	cJPCParams := (*C.uchar)(unsafe.Pointer(pcJPCParams))
 	pDestinationLen := (*C.ulong)(unsafe.Pointer(&blen))

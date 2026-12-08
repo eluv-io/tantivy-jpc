@@ -1,5 +1,3 @@
-#![feature(try_trait_v2)]
-
 extern crate lazy_static;
 extern crate serde;
 extern crate serde_derive;
